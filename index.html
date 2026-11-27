@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inventari - City Art & Samoa</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header {
+    background: var(--card); padding: 14px 16px; position: sticky; top: 0; z-index: 100;
+    border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+  }
+  .loc-switch { display: flex; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
+  .loc-btn {
+    border: none; background: transparent; color: var(--muted); padding: 6px 12px;
+    border-radius: 7px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .loc-btn.active { background: var(--accent); color: #0f172a; }
+  .tabs {
+    display: flex; overflow-x: auto; gap: 8px; padding: 10px 14px; background: #162032;
+    border-bottom: 1px solid var(--border); scrollbar-width: none;
+  }
+  .tab {
+    background: var(--card); color: var(--muted); border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer;
+  }
+  .tab.active { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
+  .search-bar { padding: 10px 14px; }
+  .search-bar input {
+    width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 15px;
+  }
+  .stats-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 14px 10px;
+  }
+  .stat-box { background: var(--card); padding: 10px; border-radius: 10px; border: 1px solid var(--border); text-align: center; }
+  .stat-box small { color: var(--muted); font-size: 11px; display: block; }
+  .stat-box strong { color: var(--accent); font-size: 15px; }
+  .list { padding: 0 14px; display: flex; flex-direction: column; gap: 10px; }
+  .item-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .item-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .item-title { font-weight: 600; font-size: 14px; }
+  .item-code { font-size: 11px; color: var(--accent); background: rgba(56,189,248,0.12); padding: 2px 6px; border-radius: 5px; }
+  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .field input {
+    width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 15px; font-weight: 600;
+  }
+  .calc-row {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--muted);
+  }
+  .calc-row span b { color: var(--green); }
+  .panel { padding: 14px; display: none; }
+  .panel.active { display: block; }
+  .btn-primary {
+    width: 100%; background: var(--green); color: #052e16; border: none; padding: 12px;
+    border-radius: 10px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px;
+  }
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0; z-index: 100;
+  }
+  .nav-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .nav-btn.active { color: var(--accent); }
+  select {
+    width: 100%; padding: 10px; border-radius: 8px; background: var(--bg);
+    color: var(--text); border: 1px solid var(--border); font-size: 14px; margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div style="font-weight:800; font-size:16px;">INVENTARI PRO</div>
+    <div style="font-size:11px; color:var(--muted);" id="saveStatus">Gati për numërim</div>
+  </div>
+  <div class="loc-switch">
+    <button class="loc-btn active" onclick="setLocation('City Art', this)">City Art</button>
+    <button class="loc-btn" onclick="setLocation('Samoa', this)">Samoa</button>
+  </div>
+</header>
+
+<!-- INVENTARI -->
+<div id="view-inventory" class="panel active" style="padding:0;">
+  <div class="tabs" id="catTabs">
+    <button class="tab active" onclick="setCategory('Alkool', this)">🥃 Alkool</button>
+    <button class="tab" onclick="setCategory('Birra', this)">🍺 Birra</button>
+    <button class="tab" onclick="setCategory('Freskuese', this)">🥤 Freskuese</button>
+    <button class="tab" onclick="setCategory('Kafeteri', this)">☕ Kafeteri</button>
+    <button class="tab" onclick="setCategory('Verëra', this)">🍷 Verëra</button>
+    <button class="tab" onclick="setCategory('Sushi', this)">🍣 Sushi</button>
+    <button class="tab" onclick="setCategory('Kuzhinë', this)">🍳 Kuzhinë</button>
+  </div>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Kërko artikullin ose kodin (p.sh. Gin, Salmon, LB153)..." oninput="renderList()">
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat-box"><small>Të numëruar</small><strong id="statCount">0</strong></div>
+    <div class="stat-box"><small>Total Teke</small><strong id="statShots">0</strong></div>
+    <div class="stat-box"><small>Vlera Stokut</small><strong id="statValue">0 L</strong></div>
+  </div>
+
+  <div class="list" id="itemsList"></div>
+</div>
+
+<!-- FATURAT -->
+<div id="view-invoices" class="panel">
+  <h3 style="margin-top:0;">Regjistro Faturë (<span class="locLabel">City Art</span>)</h3>
+  <div class="item-card">
+    <label style="font-size:12px; color:var(--muted);">Zgjidh Artikullin</label>
+    <select id="invItemSelect"></select>
+    <div class="inputs-grid">
+      <div class="field"><label>Sasia e Blerë</label><input type="number" id="invQty" placeholder="p.sh. 6"></div>
+      <div class="field"><label>Çmimi Njësi (Lekë)</label><input type="number" id="invPrice" placeholder="p.sh. 1500"></div>
+    </div>
+    <div class="field" style="margin-top:8px;"><label>Furnitori / Nr. Fature</label><input type="text" id="invSupplier" placeholder="p.sh. K.P Trading"></div>
+    <button class="btn-primary" onclick="addInvoice()">+ Shto Hyrjen në Stok</button>
+  </div>
+  <h4>Hyrjet e Fundit</h4>
+  <div id="invoicesList" class="list" style="padding:0;"></div>
+</div>
+
+<!-- RECETA -->
+<div id="view-recipes" class="panel">
+  <h3 style="margin-top:0;">Kosto Recete (Food & Bev Cost)</h3>
+  <div class="item-card">
+    <div class="field" style="margin-bottom:8px;"><label>Emri i Pjatës / Koktejit</label><input type="text" id="recName" placeholder="p.sh. Negroni ose Salmon Roll"></div>
+    <label style="font-size:12px; color:var(--muted);">Shto Përbërës</label>
+    <select id="recIngSelect"></select>
+    <div class="inputs-grid">
+      <div class="field"><label>Sasia (L / Kg / Copë)</label><input type="number" step="0.001" id="recIngQty" placeholder="0.03"></div>
+      <div class="field"><label>Çmimi Shitjes (Lekë)</label><input type="number" id="recSellPrice" placeholder="800" oninput="renderRecipeCalc()"></div>
+    </div>
+    <button class="btn-primary" style="background:var(--accent); color:#0f172a;" onclick="addIngredient()">+ Shto Përbërësin</button>
+    <div id="recIngList" style="margin-top:12px; font-size:13px;"></div>
+    <div class="calc-row" style="font-size:14px; margin-top:12px;">
+      <span>Kosto: <b id="recTotalCost">0 L</b></span>
+      <span>Cost %: <b id="recCostPct">0%</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- EKSPORT -->
+<div id="view-export" class="panel">
+  <h3 style="margin-top:0;">Raportet (<span class="locLabel">City Art</span>)</h3>
+  <div class="item-card">
+    <button class="btn-primary" onclick="exportCSV()">📥 Shkarko Excel (CSV)</button>
+    <button class="btn-primary" style="background:#25D366; color:#052e16;" onclick="shareWhatsApp()">💬 Dërgo Përmbledhjen në WhatsApp</button>
+    <button class="btn-primary" style="background:#ef4444; color:white; margin-top:20px;" onclick="resetCounts()">🗑️ Pastro Numërimin (Inventar i Ri)</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchView('inventory', this)">📋 Inventari</button>
+  <button class="nav-btn" onclick="switchView('invoices', this)">🚚 Fatura</button>
+  <button class="nav-btn" onclick="switchView('recipes', this)">🍹 Kosto</button>
+  <button class="nav-btn" onclick="switchView('export', this)">📤 Eksport</button>
+</div>
+
+<script>
+const RAW_DATA = [
+["LB153","AMARO MONTENEGRO 1 L","Alkool","L",1000,1687,687,50,0],
+["LB155","AMARO DEL CAPO 1L","Alkool","L",1000,1684,644,52,0],
+["LB156","APEROL 1L","Alkool","L",1000,1668,587,54.05,0],
+["LB082","BACARDI CARTA BLANCA 1L","Alkool","L",1000,1530,576,47.7,0],
+["LB084","BACARDI ZI (BLACK) 1L","Alkool","L",1000,1518,564,47.7,0],
+["LB086","CACHACA 1L","Alkool","L",1000,1458,478,49,0],
+["LB064","CAMPARI 1L","Alkool","L",1000,1619,559,53,0],
+["LB087","CAPTAIN MORGAN 1L","Alkool","L",1000,1479,559,46,0],
+["LB117","CHIVAS REGAL 12 1L","Alkool","L",1000,1553,597,47.8,0],
+["LB051","COURVOISIER VSOP 1L","Alkool","L",1000,1720,720,50,0],
+["LB120","DALWHINNIE 1L","Alkool","L",1000,1570,650,46,0],
+["LB154","DISARONNO 1L","Alkool","L",1000,1891,820,53.55,0],
+["LB157","FERNET BRANCA 1L","Alkool","L",1000,1477,517,48,0],
+["LB123","FOUR ROSES 1L","Alkool","L",1000,1575,635,47,0],
+["LB033","GIN BACUR 1L","Alkool","L",1000,1572,626,47.3,0],
+["LB034","GIN BEEFEATER 1L","Alkool","L",1000,1610,664,47.3,0],
+["LB291","GIN BOTANIST 1L","Alkool","L",1000,1572,626,47.3,0],
